@@ -12,8 +12,7 @@ program DFToy
   !type(dftoy_params) :: params
 
   ! todo get params
-  ! call get_config()
-  call set_default_config()
+  call get_config()
 
   npw_1d = 2*params%num_wavevectors + 1
 

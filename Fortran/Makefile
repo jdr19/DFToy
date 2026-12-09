@@ -1,6 +1,6 @@
 LD_FLAGS=-Wl,-rpath,/opt/packages/amd-fftw/lib -L/opt/packages/aocl/lib
 INCLUDE_FLAGS=-I/opt/packages/amd-fftw/include -I/opt/packages/aocl/include
-OPT_FLAGS=-O2 -g -march=native -fopenmp
+OPT_FLAGS=-O2 -g -march=native -fopenmp -fno-omit-frame-pointer
 
 all:
 	gfortran $(OPT_FLAGS) -c parameters.f90

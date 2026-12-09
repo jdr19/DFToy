@@ -40,6 +40,38 @@ module parameters
       params%total_grid_size = params%num_plane_waves*params%num_plane_waves*params%num_plane_waves
     end subroutine
 
+    ! Populate params from ordered command line arguments:
+    !   dftoy [num_wavevectors [num_states [num_nl_states]]]
+    ! Any argument not given keeps its value from set_default_config().
+    subroutine get_config()
+      call set_default_config()
+
+      if (command_argument_count() >= 1) call read_int_arg(1, "num_wavevectors", params%num_wavevectors)
+      if (command_argument_count() >= 2) call read_int_arg(2, "num_states", params%num_states)
+      if (command_argument_count() >= 3) call read_int_arg(3, "num_nl_states", params%num_nl_states)
+
+      ! Recompute fields derived from the (possibly overridden) inputs
+      params%num_plane_waves = 2 * params%num_wavevectors + 1
+      params%total_grid_size = params%num_plane_waves*params%num_plane_waves*params%num_plane_waves
+    end subroutine
+
+    subroutine read_int_arg(pos, name, val)
+      integer, intent(in) :: pos
+      character(len=*), intent(in) :: name
+      integer, intent(inout) :: val
+
+      character(len=256) :: arg
+      integer :: stat
+
+      call get_command_argument(pos, arg)
+      read(arg, *, iostat=stat) val
+      if (stat /= 0) then
+        call dftoy_print("Invalid value for " // name // ": '" // trim(arg) // "' (expected an integer)")
+        call usage()
+        error stop 1
+      end if
+    end subroutine
+
     subroutine print_version()
       call dftoy_print("DFToy version TODO")
     end subroutine
