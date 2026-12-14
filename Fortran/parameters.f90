@@ -9,7 +9,10 @@ module parameters
     integer :: num_states
     integer :: num_nl_states
     integer :: total_grid_size
-
+    !Control solver iterations and convergence short-circuit to standardise profiling runs.
+    integer :: max_iter = 4000
+    logical :: allow_convergence = .true.
+    
     logical :: params_set = .false.
   end type
 
@@ -49,6 +52,11 @@ module parameters
       if (command_argument_count() >= 1) call read_int_arg(1, "num_wavevectors", params%num_wavevectors)
       if (command_argument_count() >= 2) call read_int_arg(2, "num_states", params%num_states)
       if (command_argument_count() >= 3) call read_int_arg(3, "num_nl_states", params%num_nl_states)
+      !setting the iteration count will disable convergence exiting solver early
+      if (command_argument_count() >= 4) then 
+        call read_int_arg(4, "iteration count", params%max_iter)
+        params%allow_convergence = .false.
+      end if 
 
       ! Recompute fields derived from the (possibly overridden) inputs
       params%num_plane_waves = 2 * params%num_wavevectors + 1

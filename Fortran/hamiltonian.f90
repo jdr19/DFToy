@@ -1,6 +1,7 @@
 module hamiltonian
   use parameters
   use fft
+  use omp_lib
 
   implicit none
 
@@ -316,11 +317,13 @@ module hamiltonian
       integer :: ns, iter, max_iter, CG_RESET
       logical :: reset_search_direction, converged
 
+      double precision tstart, tend
+
       !complex :: zdotc
 
       integer :: pw1,pw2,pw3
       CG_RESET = 5
-      max_iter = 4000
+      max_iter = params%max_iter
       previous_energy = 1e300_dp
       reset_search_direction = .false.
       converged = .false.
@@ -333,9 +336,10 @@ module hamiltonian
       previous_energy = 9e300_dp
       total_energy = sum(eigenvalues)
 
-      print *, "         | Total Energy | DeltaE"
-      print *, " Initial |", total_energy
-
+      ! print *, "         | Total Energy | DeltaE"
+      ! print *, " Initial |", total_energy
+      
+      tstart = omp_get_wtime();
       do iter = 1, max_iter
         previous_energy = total_energy
         call orthogonalise(wvfn, gradient)
@@ -375,7 +379,7 @@ module hamiltonian
         converged = check_convergence(previous_energy, total_energy, energy_tolerance)
 
         ! Break out of loop if we're done
-        if (converged) then
+        if (params%allow_convergence .and. converged) then
           print *, 'Converged!'
           exit
         endif
@@ -384,10 +388,15 @@ module hamiltonian
           reset_search_direction = .true.
         end if
 
-        print *, iter, total_energy, total_energy-previous_energy
+        ! print *, iter, total_energy, total_energy-previous_energy
 
       end do
 
+      tend = omp_get_wtime();
+      
+      print *, "Time Elapsed | Total Energy"
+      print *, tend - tstart, total_energy
+      
       deallocate(previous_search_direction)
       deallocate(search_direction)
     end subroutine

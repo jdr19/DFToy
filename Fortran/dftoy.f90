@@ -27,7 +27,7 @@ program DFToy
   deallocate(H_local)
   deallocate(H_kinetic)
 
-  call dftoy_print("Done")
+  ! call dftoy_print("Done")
 
   contains
 
