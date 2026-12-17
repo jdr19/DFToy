@@ -286,6 +286,9 @@ module hamiltonian
       real(kind=dp) :: precon, kinetic_eigenvalue, x
       integer :: np1, np2, np3, ns
 
+      !$omp parallel do default(none) &
+      !$omp shared(params, search_direction, H_kinetic, wvfn) &
+      !$omp private(precon, kinetic_eigenvalue, x) 
       do ns = 1,params%num_states
 
         kinetic_eigenvalue = sum(H_kinetic(:,:,:)*abs(wvfn(:,:,:,ns))**2)
@@ -304,6 +307,7 @@ module hamiltonian
         end do
 
       end do
+      !$omp end parallel do
     end subroutine
 
     subroutine iterative_search(H_kinetic, H_local, wvfn, gradient, eigenvalues)
