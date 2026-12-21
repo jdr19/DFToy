@@ -355,6 +355,9 @@ module hamiltonian
 
         gTxg = 0.0_dp
 
+        !$omp parallel do default(none) &
+        !$omp shared(params, gradient, search_direction) &
+        !$omp reduction(+:gTxg)
         do ns = 1, params%num_states
           !gTxg = gTxg + real(zdotc(params%total_grid_size, search_direction(:,:,:,ns), 1, gradient(:,:,:,ns), 1))
           !overlap = cmplx_0
@@ -366,6 +369,7 @@ module hamiltonian
             end do
           end do
         end do
+        !$omp end parallel do
 
         if (reset_search_direction) then
           gamma = gTxg/previous_gTxg
